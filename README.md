@@ -1,34 +1,36 @@
 # Clash Rules Manager
 
-A lightweight browser-based editor for generating Clash rule snippets. Enter rule values by type, switch between the `Proxies` and `DIRECT` policy groups, and the app keeps the YAML configuration in sync.
+[![Validate and deploy](https://github.com/a-vibe-tools/clash-rules-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/a-vibe-tools/clash-rules-manager/actions/workflows/ci.yml)
+
+A React SPA for editing Clash rules and generating synchronized YAML.
 
 ## Features
 
-- Supports `DOMAIN-KEYWORD`, `DOMAIN-SUFFIX`, `PROCESS-NAME`, and `PROCESS-NAME-REGEX` rules.
-- Generates Clash-compatible YAML with `prepend`, `append`, and `delete` sections.
-- Keeps the rule inputs and YAML editor synchronized in both directions.
-- Keeps separate rule inputs for the `Proxies` and `DIRECT` policy groups.
-- Imports mixed-policy YAML rules into their corresponding groups.
-- Sorts and formats rule inputs alphabetically.
-- Copies generated YAML to the clipboard.
-- Pastes YAML from the clipboard or by global paste detection when no input is focused.
-- Stores the latest configuration in `localStorage`.
-- Provides YAML syntax highlighting through Shiki.
+- Supports `DOMAIN-KEYWORD`, `DOMAIN-SUFFIX`, `PROCESS-NAME`, and
+  `PROCESS-NAME-REGEX` for `Proxies` and `DIRECT`.
+- Synchronizes rule inputs and YAML, with import, sorting, formatting, copy,
+  and paste actions.
+- Persists configuration in `localStorage` and migrates the legacy format.
+- Highlights YAML locally with Shiki.
+- Installs as a PWA and works offline after the first load.
 
-## Usage
+## Development
 
-Open `index.html` in a browser. The app is fully static and uses CDN-hosted React, Babel, Tailwind CSS, and Shiki.
+Requires [Vite+](https://viteplus.dev/), which manages the project's Node.js
+and pnpm versions.
 
-1. Select `Proxies` or `DIRECT` from the policy group button set.
-2. Enter rule values for the selected group in the rule cards, one value per line.
-3. Review or edit the generated YAML in the editor.
-4. Use **Format** to sort and clean the rule inputs.
-5. Use **Copy** to copy the YAML configuration.
-6. Use **Paste Config** or paste a YAML snippet on the page to import an existing configuration.
+```bash
+vp install
+vp dev
+vp check
+vp test
+vp build
+vp preview
+```
+
+`vp check` covers formatting, linting, and type checking.
 
 ## YAML Output
-
-The app generates rules in this shape:
 
 ```yaml
 prepend:

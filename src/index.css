@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+.shiki-container {
+  width: max-content;
+  min-width: 100%;
+}
+
+.shiki-container pre {
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  overflow: visible;
+  border-radius: 0.5rem;
+  padding: 0;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.shiki-container code,
+.yaml-plain-code,
+textarea {
+  font-family: Menlo, Monaco, 'Courier New', monospace;
+}
+
+.action-button {
+  transition: all 100ms ease;
+}
+
+.action-button:hover {
+  transform: scale(1.05);
+}
