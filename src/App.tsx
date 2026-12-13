@@ -168,6 +168,13 @@ function App() {
   }, [cancelPendingYamlSync])
 
   const handleClear = useCallback(() => {
+    if (
+      !window.confirm(
+        'Clear all rules in both Proxies and DIRECT? This cannot be undone.',
+      )
+    )
+      return
+
     cancelPendingYamlSync()
     const inputsByPolicy = createEmptyInputsByPolicy()
     setConfig({
@@ -185,18 +192,18 @@ function App() {
   const { inputsByPolicy, selectedPolicy, yaml } = config
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100">
-      <header className="border-b border-gray-200 bg-white shadow-sm">
+    <div className="min-h-screen bg-gray-50 lg:flex lg:h-dvh lg:flex-col">
+      <header className="shrink-0 border-b border-gray-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
           <div className="flex items-center justify-between gap-4">
-            <h1 className="text-2xl font-bold text-gray-900">
+            <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">
               Clash Rules Manager
             </h1>
             <a
               href="https://github.com/a-vibe-tools/clash-rules-manager"
               target="_blank"
               rel="noopener noreferrer"
-              className="action-button inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
               aria-label="Open GitHub repository"
               title="GitHub"
             >
@@ -206,13 +213,17 @@ function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-          <section className="space-y-4" aria-label="Rule inputs">
-            <div className="mb-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <fieldset>
+      <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:min-h-0 lg:flex-1">
+        {/* Share the toolbar row, then let each panel size itself within the remaining space. */}
+        <div className="grid grid-cols-1 gap-6 lg:h-full lg:grid-cols-2 lg:grid-rows-[auto_minmax(21rem,1fr)] lg:gap-y-4 xl:gap-x-8">
+          <section
+            className="grid min-w-0 gap-y-4 lg:row-span-2 lg:grid-rows-subgrid"
+            aria-label="Rule inputs"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <fieldset className="w-full min-[32rem]:w-auto">
                 <legend className="sr-only">Target Policy Group</legend>
-                <div className="inline-flex overflow-hidden rounded-lg border border-gray-300 bg-white shadow-sm">
+                <div className="flex h-9 rounded-lg bg-gray-200/80 p-1">
                   {POLICY_GROUPS.map((policy) => {
                     const isSelected = policy === selectedPolicy
 
@@ -222,10 +233,10 @@ function App() {
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => handlePolicyChange(policy)}
-                        className={`px-4 py-2 text-sm font-semibold transition-colors first:border-r first:border-gray-300 focus:z-10 focus:ring-2 focus:ring-blue-500 focus:outline-none ${
+                        className={`flex-1 rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 ${
                           isSelected
-                            ? 'bg-blue-500 text-white'
-                            : 'bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                            ? 'bg-white text-gray-900 shadow-sm'
+                            : 'text-gray-600 hover:text-gray-900'
                         }`}
                       >
                         {policy}
@@ -235,11 +246,11 @@ function App() {
                 </div>
               </fieldset>
 
-              <div className="flex flex-wrap items-center gap-1">
+              <div className="flex w-full flex-wrap items-center justify-between gap-1 min-[32rem]:w-auto">
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="action-button flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-gray-500 transition-colors hover:bg-blue-50 hover:text-blue-600"
+                  className="action-button action-tertiary"
                   title="Reset"
                 >
                   <RotateCcw className="h-4 w-4" />
@@ -248,7 +259,7 @@ function App() {
                 <button
                   type="button"
                   onClick={handleClear}
-                  className="action-button flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600"
+                  className="action-button action-tertiary"
                   title="Clear"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -258,7 +269,7 @@ function App() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:auto-rows-[minmax(10rem,auto)] lg:content-start">
               {RULE_TYPES.map((type) => (
                 <RuleInputCard
                   key={type.key}
@@ -270,8 +281,11 @@ function App() {
             </div>
           </section>
 
-          <section className="space-y-4" aria-labelledby="yaml-heading">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <section
+            className="grid min-w-0 gap-y-4 lg:row-span-2 lg:grid-rows-subgrid"
+            aria-labelledby="yaml-heading"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <h2
                 id="yaml-heading"
                 className="text-lg font-semibold text-gray-800"
@@ -282,23 +296,21 @@ function App() {
                 <button
                   type="button"
                   onClick={handleFormat}
-                  className={`action-button flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-white ${
-                    formatted ? 'bg-green-500' : 'bg-blue-500 hover:bg-blue-600'
-                  }`}
+                  className="action-button border border-gray-300 bg-white text-gray-700 hover:bg-gray-100"
                 >
                   {formatted ? (
                     <Check className="h-4 w-4" />
                   ) : (
                     <ArrowDownAZ className="h-4 w-4" />
                   )}
-                  {formatted ? 'Formatted' : 'Format'}
+                  <span aria-live="polite">
+                    {formatted ? 'Formatted' : 'Format'}
+                  </span>
                 </button>
                 <CopyButton text={yaml} />
               </div>
             </div>
-            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-              <YamlEditor code={yaml} onChange={handleYamlChange} />
-            </div>
+            <YamlEditor code={yaml} onChange={handleYamlChange} />
           </section>
         </div>
       </main>

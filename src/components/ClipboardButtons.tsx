@@ -18,8 +18,10 @@ export function CopyButton({ text }: CopyButtonProps) {
     try {
       await navigator.clipboard.writeText(text)
       showCopied()
-    } catch (error) {
-      console.error('Failed to copy:', error)
+    } catch {
+      window.alert(
+        'Copy failed. Select the YAML configuration and copy it manually.',
+      )
     }
   }
 
@@ -27,12 +29,10 @@ export function CopyButton({ text }: CopyButtonProps) {
     <button
       type="button"
       onClick={handleCopy}
-      className={`action-button flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-white ${
-        copied ? 'bg-green-500' : 'bg-blue-500 hover:bg-blue-600'
-      }`}
+      className="action-button action-primary min-w-24"
     >
       {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-      {copied ? 'Copied' : 'Copy'}
+      <span aria-live="polite">{copied ? 'Copied!' : 'Copy'}</span>
     </button>
   )
 }
@@ -41,36 +41,30 @@ export function PasteButton({ onPaste }: PasteButtonProps) {
   const [pasted, showPasted] = useTimedFeedback()
 
   const handlePaste = async () => {
+    let text
     try {
-      const text = await navigator.clipboard.readText()
-      if (!text) return
-
-      onPaste(text)
-      showPasted()
-    } catch (error) {
-      console.error('Failed to paste:', error)
-      const text = window.prompt('Paste YAML configuration:')
-      if (!text) return
-
-      onPaste(text)
-      showPasted()
+      text = await navigator.clipboard.readText()
+    } catch {
+      text = window.prompt('Paste YAML configuration:')
     }
+    if (!text) return
+
+    onPaste(text)
+    showPasted()
   }
 
   return (
     <button
       type="button"
       onClick={handlePaste}
-      className={`action-button flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-white ${
-        pasted ? 'bg-green-500' : 'bg-gray-600 hover:bg-gray-700'
-      }`}
+      className="action-button action-primary min-w-32"
     >
       {pasted ? (
         <Check className="h-4 w-4" />
       ) : (
         <ClipboardPaste className="h-4 w-4" />
       )}
-      {pasted ? 'Pasted' : 'Paste Config'}
+      <span aria-live="polite">{pasted ? 'Pasted!' : 'Paste Config'}</span>
     </button>
   )
 }

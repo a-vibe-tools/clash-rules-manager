@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import type { RuleDefinition, RuleType } from '../domain/rules.ts'
 
 interface RuleInputCardProps {
@@ -8,10 +7,8 @@ interface RuleInputCardProps {
 }
 
 export function RuleInputCard({ type, value, onChange }: RuleInputCardProps) {
-  const textareaRef = useAutoResize(value)
-
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+    <div className="flex min-w-0 flex-col rounded-xl border border-gray-200 bg-white p-4">
       <label
         className="mb-2 block text-sm font-semibold text-gray-700"
         htmlFor={`rules-${type.key}`}
@@ -20,25 +17,12 @@ export function RuleInputCard({ type, value, onChange }: RuleInputCardProps) {
       </label>
       <textarea
         id={`rules-${type.key}`}
-        ref={textareaRef}
+        rows={4}
+        spellCheck={false}
         value={value}
         onChange={(event) => onChange(type.key, event.target.value)}
-        className="min-h-[80px] w-full resize-none overflow-hidden rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+        className="max-h-[50dvh] min-h-[6.125rem] w-full flex-auto field-sizing-content resize-none overflow-y-auto rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 focus:outline-none lg:max-h-none"
       />
     </div>
   )
-}
-
-function useAutoResize(value: string) {
-  const ref = useRef<HTMLTextAreaElement>(null)
-
-  useEffect(() => {
-    const textarea = ref.current
-    if (!textarea) return
-
-    textarea.style.height = 'auto'
-    textarea.style.height = `${textarea.scrollHeight}px`
-  }, [value])
-
-  return ref
 }

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type UIEvent } from 'react'
 import { highlightYaml } from '../lib/highlight-yaml.ts'
 
 const HIGHLIGHT_DELAY_MS = 150
-const MIN_EDITOR_HEIGHT_PX = 200
 
 interface YamlEditorProps {
   code: string
@@ -44,7 +43,6 @@ export function YamlEditor({ code, onChange }: YamlEditorProps) {
   }, [code])
 
   const lineCount = code.split('\n').length
-  const height = Math.max(MIN_EDITOR_HEIGHT_PX, lineCount * 24 + 32)
   const html = highlighted.code === code ? highlighted.html : ''
 
   const handleScroll = (event: UIEvent<HTMLTextAreaElement>) => {
@@ -56,12 +54,10 @@ export function YamlEditor({ code, onChange }: YamlEditorProps) {
   }
 
   return (
-    <div
-      className="relative overflow-hidden rounded-lg bg-[#24292e]"
-      style={{ height }}
-    >
+    <div className="relative flex max-h-[70dvh] min-h-[18rem] flex-col overflow-hidden rounded-xl bg-[#24292e] focus-within:ring-2 focus-within:ring-blue-500 lg:max-h-full lg:min-h-[21rem] lg:self-start">
       <div
         className="pointer-events-none absolute inset-0 overflow-hidden p-4"
+        inert
         aria-hidden="true"
       >
         <div ref={highlightedContentRef} className="min-w-max">
@@ -78,15 +74,15 @@ export function YamlEditor({ code, onChange }: YamlEditorProps) {
         </div>
       </div>
       <textarea
+        rows={lineCount}
         value={code}
         onChange={(event) => {
           userEditedCodeRef.current = event.target.value
           onChange(event.target.value)
         }}
         onScroll={handleScroll}
-        className="absolute inset-0 h-full w-full resize-none overflow-auto whitespace-pre bg-transparent p-4 font-mono text-sm leading-6 text-transparent outline-none"
-        style={{ caretColor: '#fff' }}
-        aria-label="YAML Configuration"
+        className="relative w-full grow resize-none overflow-auto bg-transparent p-4 text-sm leading-6 whitespace-pre text-transparent caret-white outline-none"
+        aria-labelledby="yaml-heading"
         spellCheck={false}
         wrap="off"
       />
